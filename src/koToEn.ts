@@ -13,7 +13,8 @@ import {
  *
  * - Syllables are decomposed (초성/중성/종성) and each jamo is mapped to its
  *   key sequence: `koToEn('안녕') === 'dkssud'`
- * - Standalone jamo work too: `koToEn('ㅘ') === 'hk'`
+ * - Modern conjoining jamo (including NFD Hangul) and standalone
+ *   compatibility jamo work too: `koToEn('ㅘ') === 'hk'`
  * - Shifted jamo produce uppercase: `koToEn('뛰다') === 'Enlek'`
  * - Characters with no mapping (Latin, digits, punctuation) pass through as-is.
  */
@@ -29,7 +30,10 @@ export function koToEn(text: string): string {
       out += JAMO_TO_KEY[cho]! + JAMO_TO_KEY[jung]!
       if (jongIdx > 0) out += JAMO_TO_KEY[JONGSUNG[jongIdx - 1]!]!
     } else {
-      out += JAMO_TO_KEY[ch] ?? ch
+      // The modern conjoining jamo ranges follow the same order as the syllable tables.
+      const jamo =
+        CHOSUNG[code - 0x1100] ?? JUNGSUNG[code - 0x1161] ?? JONGSUNG[code - 0x11a8] ?? ch
+      out += JAMO_TO_KEY[jamo] ?? ch
     }
   }
   return out
