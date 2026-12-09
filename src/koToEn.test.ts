@@ -36,6 +36,15 @@ describe('koToEn', () => {
     expect(koToEn('ㅢ')).toBe('ml')
   })
 
+  it('converts canonically decomposed Hangul syllables', () => {
+    expect(koToEn('안녕 값 뛰다'.normalize('NFD'))).toBe('dkssud rkqt Enlek')
+  })
+
+  it('converts modern conjoining jamo without normalizing unrelated text', () => {
+    const unchanged = 'Cafe\u0301 \u1113 🙂'
+    expect(koToEn('\u1112\u116a\u11b9 ' + unchanged)).toBe('ghkqt ' + unchanged)
+  })
+
   it('passes through unmapped characters', () => {
     expect(koToEn('abc XYZ 123!')).toBe('abc XYZ 123!')
     expect(koToEn('')).toBe('')
