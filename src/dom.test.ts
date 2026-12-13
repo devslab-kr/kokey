@@ -77,6 +77,18 @@ describe('bind — composition safety', () => {
     el.dispatchEvent(new CompositionEvent('compositionend'))
     expect(el.value).toBe('dks')
   })
+
+  it('restores decomposed Hangul only after composition ends', () => {
+    const el = makeInput('en')
+    bind(el)
+    const decomposed = '값'.normalize('NFD')
+    el.dispatchEvent(new CompositionEvent('compositionstart'))
+    type(el, decomposed)
+    expect(el.value).toBe(decomposed)
+    el.dispatchEvent(new CompositionEvent('compositionend'))
+    expect(el.value).toBe('rkqt')
+    expect(el.selectionStart).toBe(4)
+  })
 })
 
 describe('bind — lifecycle', () => {
