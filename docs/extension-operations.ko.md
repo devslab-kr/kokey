@@ -1,0 +1,61 @@
+# kokey 브라우저 확장 배포 인수인계
+
+## 이어서 작업할 때
+
+1. [Actions](https://github.com/devslab-kr/kokey/actions/workflows/extension.yml)와 [CI](https://github.com/devslab-kr/kokey/actions/workflows/ci.yml)에서 대상 커밋과 스토어별 작업 결과를 확인한다. 버전 변경으로 시작한 자동 배포는 CI 실행 안에 표시된다.
+2. [GitHub Releases](https://github.com/devslab-kr/kokey/releases)에서 `extension-v` 태그를 찾는다. `latest`는 npm 릴리스를 가리킨다.
+3. 각 스토어의 기존 항목에서 공개 버전과 심사 중인 버전을 별도로 확인한다. 브라우저 계정 연결 상태나 외부 심사 상태는 이 문서를 읽는 시점에 달라졌을 수 있다.
+4. 실제 제출 전에 [스토어 문안과 항목 ID](../extension/store/listing.md), [빌드 방법](../extension/RELEASE.md), [변경 내역](../extension/RELEASE-NOTES.md)을 확인한다.
+
+## 2026-12-14 배포 기록
+
+| 구분 | 확인한 동작 |
+| --- | --- |
+| 이전 배포 | Chrome, Firefox, Whale의 배포 이력은 0.7.0이다. Edge 등록은 보류 상태다. |
+| 엔진 | [#40](https://github.com/devslab-kr/kokey/pull/40)에서 NFD 한글을 지원했다. 리뷰 후 `45ac001`에서 조회 범위를 제한했다. 현대 한글 11,172음절 및 커서 동작을 검증했다. |
+| 자동화 | [#41](https://github.com/devslab-kr/kokey/pull/41)의 `d1532dd`를 머지한 `e6955a492c3a1eb0c4760702b9888c79f9f8ff2d`에서 [CI와 패키징](https://github.com/devslab-kr/kokey/actions/runs/49140125555)이 통과했다. |
+| 산출물 | [확장 1.0.0](https://github.com/devslab-kr/kokey/releases/tag/extension-v1.0.0) 실행 ZIP 12개 파일, 동일 커밋의 Firefox 소스 ZIP, SHA256SUMS를 공개했다. npm 패키지는 0.6.1로 유지했다. |
+| 검증 | `npm run verify` 125개 테스트, 실제 ZIP의 `값` → `rkqt` 변환, `actionlint`, `web-ext lint` 통과. Firefox는 Chrome 전용 service_worker를 무시하며 별도 scripts 항목을 사용한다. 실제 기기의 IME 검증은 하지 않았다. |
+| 스토어 | 최초 자동화 실행은 Chrome 및 Firefox 인증이 없어 두 제출 작업을 건너뛰었다. Whale은 대시보드에서 제출한다. 스토어 심사 완료는 별도 확인이 필요하다. |
+
+검증한 파일의 SHA-256은 아래와 같다.
+
+```text
+ef185c8f931f4a45d177ba797a4cb5a5371532b9ba93b5d41340ec7a8a38ace9  kokey-extension-v1.0.0.zip
+ddfb44e442414ccef5d79a3b79f1b42e8fff7973c8ea4fe76f14e91147feb028  kokey-source-v1.0.0.zip
+```
+
+## Chrome 인증
+
+2026-12-14에 소유자가 Firebase와 분리된 기존 DevsLab 프로젝트를 선택했다. 전용 서비스 계정과 GitHub OIDC 신뢰 관계를 만들었다. JSON 키 파일과 프로젝트 수준 역할은 부여하지 않았다. 프로젝트 ID는 아래 명령에서 얻는 서비스 계정 이메일의 `@`와 `.iam.gserviceaccount.com` 사이 부분이다.
+
+```sh
+gh variable get CWS_SERVICE_ACCOUNT --repo devslab-kr/kokey
+gh variable get CWS_WORKLOAD_IDENTITY_PROVIDER --repo devslab-kr/kokey
+gh variable list --repo devslab-kr/kokey --json name
+gh secret list --repo devslab-kr/kokey --json name
+```
+
+- 프로젝트에서 Chrome Web Store, IAM, IAM Credentials, STS, Cloud Resource Manager API를 사용한다. 전용 서비스 계정은 `kokey-webstore`, 풀은 `kokey-github`, 공급자는 `kokey-release`다.
+- 공급자는 GitHub의 조직·저장소 숫자 ID, `refs/heads/main`, 이벤트와 워크플로 경로를 제한한다. `extension.yml` 수동 실행 또는 `ci.yml`의 push 실행에서 호출한 `extension.yml`만 허용한다. 파일명을 바꿀 때 Google 쪽 조건도 같이 점검한다.
+- 서비스 계정의 `roles/iam.workloadIdentityUser`는 해당 풀의 kokey 저장소 ID에만 부여했다. 별도의 장기 키를 만들 필요가 없다.
+- [Chrome 개발자 대시보드](https://chrome.google.com/webstore/devconsole)의 게시자 계정에 위 서비스 계정 이메일을 등록하고 기존 게시자의 ID를 Actions 변수 `CWS_PUBLISHER_ID`로 지정한다. 게시자 ID와 확장 항목 ID는 다르다. [Google 안내](https://developer.chrome.com/docs/webstore/service-accounts)에 따라 기존 연결이 있으면 임의 교체하지 않는다.
+- `check-chrome`은 단기 인증과 ZIP 무결성만 검증한다. 실제 게시자 권한은 Chrome 연결 후 확인한다. 업로드 중이거나 정책 경고·응답 불명 상태면 대시보드를 확인하고 중복 전송하지 않는다.
+
+## Firefox와 Whale
+
+- [AMO 개발자 페이지](https://addons.mozilla.org/developers/addon/api/key/)에서 발급한 JWT 발급자와 비밀키는 [Actions secrets](https://github.com/devslab-kr/kokey/settings/secrets/actions)에 각각 `AMO_API_KEY`, `AMO_API_SECRET`으로 저장한다. 채팅·로그·문서에 실제 값을 남기지 않는다. `firefox`는 실행 ZIP과 같은 릴리스의 소스 ZIP을 제출한다. 심사는 비동기다.
+- [Whale 개발자 센터](https://store.whale.naver.com/developers/dashboard)에서 기존 항목 수정 → 실행 ZIP 업로드 → 한국어 변경 내역 입력 → 리뷰 요청 순서로 진행한다. [공식 절차](https://developers.whale.naver.com/distribution/update/)에 공개 제출 API가 명시되지 않아 수동으로 처리한다.
+
+## 운영 명령
+
+먼저 실행 이력과 제출 상태를 확인한다. 인증이 준비된 스토어만 선택한다. `chrome`과 `firefox`는 실제 심사를 요청한다.
+
+```sh
+gh release view extension-v1.0.0 --repo devslab-kr/kokey
+gh workflow run extension.yml --repo devslab-kr/kokey --ref main -f target=check-chrome
+gh workflow run extension.yml --repo devslab-kr/kokey --ref main -f target=chrome
+gh workflow run extension.yml --repo devslab-kr/kokey --ref main -f target=firefox
+```
+
+다음 버전은 `extension/manifest.json`의 세 자리 버전과 릴리스 노트를 함께 갱신한다. 확장에 포함되는 런타임 코드를 변경하면 새 버전으로 배포한다. 같은 버전의 ZIP은 교체하지 않는다. GitHub 공개, 심사 요청, 승인, 스토어 사용자 공개를 구분해 기록한다.
