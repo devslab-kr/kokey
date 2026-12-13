@@ -154,6 +154,8 @@ jobs:
           echo 'Google federation and release checksums passed. No store request was made.' >> "$GITHUB_STEP_SUMMARY"
       - name: Submit to the existing Chrome Web Store item
         if: inputs.target != 'check-chrome'
+        # GitHub enables pipefail for explicit Bash, so tee cannot mask a failed submission.
+        shell: bash
         env:
           CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
           CWS_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
