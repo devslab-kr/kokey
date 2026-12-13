@@ -92,6 +92,8 @@ chrome.storage.sync.get()`이 undefined를 돌려주면서 모든 설정이 조�
 
 ## 스토어 제출
 
+[확장 릴리스 안내](./RELEASE.md)에서 자동 패키징, 스토어 연결과 심사용 빌드 절차를 확인할 수 있습니다.
+
 ```sh
 npm run package:extension   # → extension/kokey-extension-v<version>.zip
 ```

@@ -1,0 +1,185 @@
+name: Browser extension release
+
+on:
+  workflow_call:
+    secrets:
+      AMO_API_KEY:
+        required: false
+      AMO_API_SECRET:
+        required: false
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Use the current manifest version on main'
+        type: choice
+        required: true
+        default: package
+        options: [package, all, chrome, firefox]
+
+concurrency:
+  group: kokey-extension-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: github.repository == 'devslab-kr/kokey' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      chrome: ${{ steps.stores.outputs.chrome }}
+      firefox: ${{ steps.stores.outputs.firefox }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Select the immutable release for this manifest
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ inputs.target || 'all' }}
+        run: |
+          version=$(jq -er '.version | select(test("^[0-9]+[.][0-9]+[.][0-9]+$"))' extension/manifest.json)
+          tag="extension-v$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            git merge-base --is-ancestor "$tag^{commit}" HEAD
+            gh release view "$tag" --json isDraft --jq '.isDraft' | grep -Fx false
+            echo "existing=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$TARGET" == chrome || "$TARGET" == firefox ]]; then
+            echo "::error::Create the versioned package before submitting to one store."
+            exit 1
+          fi
+      - name: Build and check both archives
+        if: steps.version.outputs.existing != 'true'
+        run: |
+          npm ci
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            npm run verify
+          else
+            npm run build
+          fi
+          node scripts/build-extension.mjs
+          node scripts/package-extension.mjs
+          git archive --format=zip --output="extension/kokey-source-v$VERSION.zip" "$GITHUB_SHA"
+          cd extension
+          unzip -tq "kokey-source-v$VERSION.zip"
+          unzip -q "kokey-extension-v$VERSION.zip" -d "$RUNNER_TEMP/addon"
+          npm exec --yes --package=web-ext@10.10.0 -- web-ext lint --source-dir "$RUNNER_TEMP/addon"
+          sha256sum "kokey-extension-v$VERSION.zip" "kokey-source-v$VERSION.zip" > SHA256SUMS
+      - name: Publish the package and reviewer source without changing the latest npm release
+        if: steps.version.outputs.existing != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" --target "$GITHUB_SHA" --latest=false \
+            --title "kokey browser extension $VERSION" --notes-file extension/RELEASE-NOTES.md \
+            "extension/kokey-extension-v$VERSION.zip" "extension/kokey-source-v$VERSION.zip" extension/SHA256SUMS
+      - name: Record the available submission paths
+        id: stores
+        env:
+          TARGET: ${{ inputs.target || 'all' }}
+          CHROME_READY: ${{ vars.CWS_PUBLISHER_ID != '' && vars.CWS_WORKLOAD_IDENTITY_PROVIDER != '' && vars.CWS_SERVICE_ACCOUNT != '' }}
+          FIREFOX_READY: ${{ secrets.AMO_API_KEY != '' && secrets.AMO_API_SECRET != '' }}
+        run: |
+          echo "[Release archives]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Whale requires [manual submission](https://store.whale.naver.com/developers/dashboard)." >> "$GITHUB_STEP_SUMMARY"
+          for store in chrome firefox; do
+            if [[ "$TARGET" != all && "$TARGET" != "$store" ]]; then continue; fi
+            flag="${store^^}_READY"
+            if [[ "${!flag}" == true ]]; then
+              echo "$store=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "::warning::$store is not configured. No submission was made."
+              echo "$store is not configured. No submission was made." >> "$GITHUB_STEP_SUMMARY"
+              if [[ "$TARGET" == "$store" ]]; then exit 1; fi
+            fi
+          done
+
+  chrome:
+    needs: package
+    if: needs.package.outputs.chrome == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ needs.package.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Verify the release archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "extension-v$VERSION" -D "$RUNNER_TEMP/release"
+          cd "$RUNNER_TEMP/release"
+          sha256sum --check SHA256SUMS
+          test "$(unzip -p "kokey-extension-v$VERSION.zip" manifest.json | jq -er .version)" = "$VERSION"
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.CWS_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.CWS_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+          create_credentials_file: false
+      - name: Submit to the existing Chrome Web Store item
+        env:
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+          CWS_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          node scripts/submit-chrome.mjs "$RUNNER_TEMP/release/kokey-extension-v$VERSION.zip" "$VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  firefox:
+    needs: package
+    if: needs.package.outputs.firefox == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ needs.package.outputs.version }}
+    steps:
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Verify the release archives and install the signing CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "extension-v$VERSION" --repo "$GITHUB_REPOSITORY"
+          sha256sum --check SHA256SUMS
+          unzip -q "kokey-extension-v$VERSION.zip" -d "$RUNNER_TEMP/addon"
+          jq -e --arg version "$VERSION" '.version == $version and .browser_specific_settings.gecko.id == "kokey@devslab.kr"' "$RUNNER_TEMP/addon/manifest.json"
+          npm install --prefix "$RUNNER_TEMP/tools" --ignore-scripts --no-audit --no-fund web-ext@10.10.0
+      - name: Submit the listed Firefox update and matching source
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_API_KEY }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_API_SECRET }}
+        run: |
+          public=$(curl --fail --silent --show-error https://addons.mozilla.org/api/v5/addons/addon/kokey-wrong-layout-text-fixer/)
+          current=$(jq -er 'select(.guid == "kokey@devslab.kr") | .current_version.version' <<< "$public")
+          if [[ "$current" == "$VERSION" ]]; then
+            echo "Firefox $VERSION is already published." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          test "$(printf '%s\n' "$current" "$VERSION" | sort -V | tail -1)" = "$VERSION"
+          "$RUNNER_TEMP/tools/node_modules/.bin/web-ext" sign --channel listed \
+            --source-dir "$RUNNER_TEMP/addon" --upload-source-code "kokey-source-v$VERSION.zip" --approval-timeout 0
+          echo "Submitted Firefox $VERSION to AMO. Public availability requires separate confirmation." >> "$GITHUB_STEP_SUMMARY"
