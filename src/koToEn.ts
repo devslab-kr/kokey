@@ -32,7 +32,9 @@ export function koToEn(text: string): string {
     } else {
       // The modern conjoining jamo ranges follow the same order as the syllable tables.
       const jamo =
-        CHOSUNG[code - 0x1100] ?? JUNGSUNG[code - 0x1161] ?? JONGSUNG[code - 0x11a8] ?? ch
+        code >= 0x1100 && code <= 0x11c2
+          ? CHOSUNG[code - 0x1100] ?? JUNGSUNG[code - 0x1161] ?? JONGSUNG[code - 0x11a8] ?? ch
+          : ch
       out += JAMO_TO_KEY[jamo] ?? ch
     }
   }

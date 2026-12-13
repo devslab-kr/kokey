@@ -78,7 +78,10 @@ enToKo('ekfrl')           // '달기' (compound-final split, like a real IME)
 - **Compound vowels/finals**: ㅘ ↔ `hk`, ㄵ ↔ `sw`, …
 - **받침 넘김 (final-consonant carry-over)**: `enToKo('dkswk') === '안자'`
 - **Pass-through**: digits, punctuation, and unmapped letters are left as-is
-- Round-trip safe for Korean text: `enToKo(koToEn(s)) === s`
+- **Round-trip**: `enToKo(koToEn(s)) === s` for text made up of precomposed
+  modern Hangul syllables. With decomposed (NFD) Hangul, the round trip returns
+  precomposed syllables, so the result may not be strictly equal to the input.
+  For example, `enToKo(koToEn('값'.normalize('NFD'))) === '값'`.
 
 ### Beyond Korean — any registered layout
 
