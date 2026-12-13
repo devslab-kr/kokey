@@ -1,5 +1,11 @@
 # kokey 작업 지침
 
+## 브라우저 확장 배포 작업
+
+- 작업을 시작할 때 [확장 배포 인수인계](docs/extension-operations.ko.md)와 [빌드·제출 가이드](extension/RELEASE.md)를 읽고 최신 GitHub Release, Actions 실행 기록, 각 스토어의 공개 버전을 대조한다.
+- 확장 버전은 `extension/manifest.json`에서 관리한다. npm 버전과 태그는 별도다. 버전이 올라간 PR이 main에 머지되면 검증 후 패키지 생성과 연결된 스토어 제출이 시작된다.
+- 심사 중이거나 제출 결과가 불확실할 때는 같은 버전을 다시 보내기 전에 기존 항목의 대시보드를 확인한다. 계정 연결, 검사, 제출, 공개 결과가 달라지면 인수인계 문서도 갱신한다. 자격 증명은 기록하지 않는다.
+
 <!-- devslab-testing-policy:start -->
 ## 테스트 가치와 CI 비용
 

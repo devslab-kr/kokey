@@ -21,6 +21,10 @@ The output is `extension/kokey-extension-v<manifest version>.zip`. The build use
 - **Firefox** — An owner of `kokey@devslab.kr` can obtain a [JWT issuer and secret](https://addons.mozilla.org/developers/addon/api/key/). Save them as the repository Actions secrets `AMO_API_KEY` and `AMO_API_SECRET`. The listed submission includes the matching [source archive](https://extensionworkshop.com/documentation/publish/source-code-submission/).
 - **Whale** — Open the [developer dashboard](https://store.whale.naver.com/developers/dashboard), edit the existing listing `mgenmihaioegdmifaelfhhdgfonbnchm`, upload the extension ZIP, paste the Korean release notes and request review. See the [update guide](https://developers.whale.naver.com/distribution/update/).
 
+## Checking Google federation
+
+Run **Browser extension release** with `check-chrome` on `main`. This verifies the published archives and requests a short-lived token. It makes no store requests and cannot confirm publisher membership. See [the operational handoff](../docs/extension-operations.ko.md) for the configured project and release status.
+
 ## Retrying a submission
 
 Inspect the store dashboard first. If a draft, warning, pending review or an uncertain upload exists, resolve it there before submitting again. A store can accept an upload before a client times out. Chrome stops on unconfirmed uploads. Firefox submits without waiting for editorial approval.

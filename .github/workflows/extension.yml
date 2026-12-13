@@ -14,7 +14,7 @@ on:
         type: choice
         required: true
         default: package
-        options: [package, all, chrome, firefox]
+        options: [package, all, chrome, firefox, check-chrome]
 
 concurrency:
   group: kokey-extension-release
@@ -58,7 +58,7 @@ jobs:
             git merge-base --is-ancestor "$tag^{commit}" HEAD
             gh release view "$tag" --json isDraft --jq '.isDraft' | grep -Fx false
             echo "existing=true" >> "$GITHUB_OUTPUT"
-          elif [[ "$TARGET" == chrome || "$TARGET" == firefox ]]; then
+          elif [[ "$TARGET" == chrome || "$TARGET" == firefox || "$TARGET" == check-chrome ]]; then
             echo "::error::Create the versioned package before submitting to one store."
             exit 1
           fi
@@ -95,6 +95,10 @@ jobs:
           FIREFOX_READY: ${{ secrets.AMO_API_KEY != '' && secrets.AMO_API_SECRET != '' }}
         run: |
           echo "[Release archives]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG)" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$TARGET" == check-chrome ]]; then
+            echo "chrome=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           echo "Whale requires [manual submission](https://store.whale.naver.com/developers/dashboard)." >> "$GITHUB_STEP_SUMMARY"
           for store in chrome firefox; do
             if [[ "$TARGET" != all && "$TARGET" != "$store" ]]; then continue; fi
@@ -141,7 +145,15 @@ jobs:
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/chromewebstore
           create_credentials_file: false
+      - name: Confirm short-lived credentials without submitting a package
+        if: inputs.target == 'check-chrome'
+        env:
+          AUTHENTICATED: ${{ steps.auth.outputs.access_token != '' }}
+        run: |
+          test "$AUTHENTICATED" = true
+          echo 'Google federation and release checksums passed. No store request was made.' >> "$GITHUB_STEP_SUMMARY"
       - name: Submit to the existing Chrome Web Store item
+        if: inputs.target != 'check-chrome'
         env:
           CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
           CWS_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
