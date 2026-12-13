@@ -5,10 +5,13 @@
 // Run via `npm run package:extension`.
 // Output: extension/kokey-extension-v<version>.zip (gitignored).
 import { readFileSync, existsSync } from 'node:fs'
+import { strict as assert } from 'node:assert'
+import { runInNewContext } from 'node:vm'
 import AdmZip from 'adm-zip'
 
 const DIR = 'extension'
 const manifest = JSON.parse(readFileSync(`${DIR}/manifest.json`, 'utf8'))
+assert.match(manifest.version, /^\d+\.\d+\.\d+$/)
 
 const files = new Set(['manifest.json'])
 
@@ -55,5 +58,17 @@ for (const f of files) {
 
 const out = `${DIR}/kokey-extension-v${manifest.version}.zip`
 zip.writeZip(out)
+// Exercise the actual packaged bundle and the shortcut's conversion path.
+const packaged = new AdmZip(out)
+assert.equal(packaged.getEntryCount(), files.size)
+for (const file of files) {
+  assert.deepEqual(packaged.readFile(file), readFileSync(`${DIR}/${file}`), file)
+}
+const context = {}
+for (const script of ['kokey.global.js', 'convert.js']) {
+  runInNewContext(packaged.readAsText(script), context, { filename: script })
+}
+assert.equal(context.kokeyExt.decide('값'.normalize('NFD')), 'rkqt')
+assert.equal(context.kokeyExt.decide('dkssud'), '안녕')
 console.log(`${out} written — ${files.size} files:`)
 for (const f of files) console.log('  ' + f)

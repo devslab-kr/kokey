@@ -96,6 +96,8 @@ stubbed `chrome.runtime` in the main vitest suite.
 
 ## Store submission
 
+See [Extension releases](./RELEASE.md) for automatic packaging, store setup and reviewer build instructions.
+
 ```sh
 npm run package:extension   # → extension/kokey-extension-v<version>.zip
 ```

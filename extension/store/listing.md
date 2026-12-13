@@ -1,7 +1,8 @@
-# Chrome Web Store listing — copy-paste kit
+# kokey 스토어 업데이트 문안
 
-Everything the dashboard asks for, ready to paste. Korean first (primary
-locale), English below. AMO reuses the same copy.
+Chrome 웹스토어, Firefox Add-ons(AMO), 네이버 웨일 스토어의 **기존 kokey 항목**에
+사용하는 한국어·영어 문안입니다. **1.0.0은 업데이트 준비 중이며 아직 게시되지 않았습니다.**
+패키지 생성과 검증, 제출 워크플로는 [확장 릴리스 안내](../RELEASE.md)를 따릅니다.
 
 ---
 
@@ -16,31 +17,32 @@ kokey — 자판 착오 복원
 **짧은 설명** (132자 이내)
 
 ```
-잘못된 자판으로 친 텍스트를 한 번에 복원 — dkssud→안녕, ghbdtn→привет. 우클릭 메뉴 또는 Alt+K. 모든 처리는 로컬에서만.
+잘못된 자판으로 친 글을 Alt+K나 우클릭으로 복원하세요. dkssud → 안녕, привет → ghbdtn. 텍스트는 브라우저 안에서 처리합니다.
 ```
 
 **상세 설명**
 
 ```
-한/영 키를 안 누르고 쳐서 "dkssud"가 된 적, 한글 IME가 켜진 채 바코드를
-스캔해 "ㅇㄴㅁ쇼2068601"이 된 적 있나요? kokey가 "입력된 것"을 "의도한
-것"으로 되돌립니다 — 실제 두벌식 IME 조합 규칙 그대로.
+“안녕” 대신 “dkssud”를 입력했다면 지우지 말고 Alt+K를 누르세요.
+한글 자판에서 영문으로 입력하려다 “ㅗ디ㅣㅐ”가 됐다면 “hello”로 바꿀 수 있습니다.
 
 사용법
-• 입력란에 포커스를 두고 Alt+K — 잘못 친 값이 제자리에서 복원됩니다
-  (드래그해둔 부분이 있으면 그 부분만). 단축키는
-  chrome://extensions/shortcuts 에서 변경할 수 있습니다.
-• 아무 텍스트나 드래그 후 우클릭 → "kokey: fix mistyped text" — 편집할 수
-  없는 영역이면 변환 결과를 클립보드에 복사해줍니다.
+• 입력란에서 Alt+K를 누르거나 우클릭 메뉴에서 “kokey: fix mistyped text / 자판 착오 복원”을
+  선택하세요. 선택한 부분이 있으면 그 부분만, 없으면 입력란 전체를 바꿉니다.
+• 웹페이지 본문을 선택해 같은 명령을 실행하면 변환 결과를 클립보드에 복사합니다.
+• 한영 자판을 잘못 선택한 것 같으면 입력란에 “변환” 또는 “Fix” 버튼이 나타납니다.
+  버튼을 누르면 입력란 전체를 바꿉니다. 비밀번호 입력란에는 버튼이 나타나지 않습니다.
+  버튼은 기본으로 켜져 있으며 옵션에서 끌 수 있습니다.
 
 지원 자판
-한국어 두벌식(완전한 IME 오토마타)을 기본으로, 러시아어 ЙЦУКЕН·
-우크라이나어·히브리어·그리스어·태국어 Kedmanee·아랍어·조지아어를
-자동 감지해 QWERTY로 복원합니다. 라틴 문자는 한국어로 조합합니다.
+한국어 두벌식, 러시아어, 우크라이나어, 히브리어, 그리스어, 태국어,
+아랍어, 조지아어를 영문 QWERTY 키로 되돌립니다. 예를 들어 러시아어
+“привет”는 “ghbdtn”이 됩니다. 영문 키를 한글로 바꿀 때는 두벌식으로 조합합니다.
 
 프라이버시
-모든 변환은 브라우저 안에서만 실행됩니다. 네트워크 요청 0, 데이터 수집 0,
-외부 전송 0. 오픈소스입니다: https://github.com/devslab-kr/kokey
+kokey는 자판 착오 감지와 변환을 브라우저 안에서 처리합니다. 입력 내용을 저장하거나
+서버에 보내지 않습니다. 버튼 표시 여부와 색상 설정은 브라우저를 통해 동기화될 수 있습니다.
+https://github.com/devslab-kr/kokey
 ```
 
 ## Listing (en)
@@ -54,31 +56,50 @@ kokey — wrong-layout text fixer
 **Short description** (≤132 chars)
 
 ```
-Fix text typed with the wrong keyboard layout — dkssud→안녕, ghbdtn→привет. Right-click or Alt+K. Everything runs locally.
+Fix wrong-layout text with Alt+K or a right-click. dkssud → 안녕, привет → ghbdtn. All conversion happens in your browser.
 ```
 
 **Detailed description**
 
 ```
-Ever typed "dkssud" when you meant "안녕"? Or "ghbdtn" instead of "привет"?
-kokey restores text typed with the wrong keyboard layout — exactly the way
-a real IME composes it.
+Typed "dkssud" instead of "안녕"? Press Alt+K to fix it without retyping.
+If you typed "ㅗ디ㅣㅐ" on a Korean keyboard, kokey can turn it back into "hello".
 
 How to use
-• Focus a text field and press Alt+K — the mistyped value is fixed in
-  place (only the selected part, if you have a selection). Rebind the key
-  at chrome://extensions/shortcuts.
-• Select any text and right-click → "kokey: fix mistyped text" — for
-  non-editable text the conversion is copied to your clipboard.
+• In a text field, press Alt+K or right-click and choose "kokey: fix mistyped text / 자판 착오 복원".
+  This converts your selection, or the whole field if nothing is selected.
+• Select text on a web page and use the same command to copy the result to the clipboard.
+• If kokey detects a likely Korean/English layout mix-up, it offers a "Fix" or "변환"
+  button. Click it to convert the whole field. The button never appears in password fields.
+  Suggestions are on by default. You can turn them off in the extension options.
 
 Layouts
-Korean Dubeolsik (full IME automaton) built in, plus auto-detected
-restoration for Russian ЙЦУКЕН, Ukrainian, Hebrew, Greek, Thai Kedmanee,
-Arabic and Georgian. Latin text composes to Korean.
+Restore QWERTY keystrokes from Korean Dubeolsik, Russian, Ukrainian, Hebrew,
+Greek, Thai, Arabic and Georgian. For example, "привет" becomes "ghbdtn".
+In the other direction, kokey composes Latin keystrokes into Korean using Dubeolsik.
 
 Privacy
-Everything runs inside your browser. Zero network requests, zero data
-collection. Open source: https://github.com/devslab-kr/kokey
+kokey detects and converts text in your browser. It never stores your text
+or sends it to a server. Your browser may sync the button visibility and colour settings.
+https://github.com/devslab-kr/kokey
+```
+
+## 1.0.0 변경 사항
+
+**한국어**
+
+```
+자음과 모음이 분리된 한글(NFD)도 원래 누른 영문 키로 복원할 수 있습니다.
+예를 들어 “값”은 완성형이든 분해형이든 Alt+K나 우클릭 메뉴로 “rkqt”가 됩니다.
+추가 권한은 필요하지 않습니다.
+```
+
+**English**
+
+```
+kokey now restores the original QWERTY keys even when a Korean syllable is
+stored as separate letters (NFD). Press Alt+K or use the context menu to
+convert either form of “값” to “rkqt”. This update requires no new permissions.
 ```
 
 ---
@@ -100,74 +121,75 @@ collection. Open source: https://github.com/devslab-kr/kokey
 **단일 목적 설명 / Single purpose**
 
 ```
-Convert text typed with the wrong keyboard layout back to the intended
-text, on the user's explicit action (context menu click or keyboard
-shortcut). 자판을 잘못 두고 친 텍스트를 사용자의 명시적 동작(우클릭 메뉴
-또는 단축키)에 한해 의도한 텍스트로 복원합니다.
+Help users fix text typed with the wrong keyboard layout. Users apply
+the conversion with a shortcut, a context menu command or the in-field button.
+잘못된 자판으로 입력한 글을 사용자가 단축키, 우클릭 메뉴 또는 입력란의
+변환 버튼으로 복원합니다.
 ```
 
 **호스트 권한(`<all_urls>` 콘텐츠 스크립트) 정당화**
 
 ```
-The extension fixes mistyped text inside input fields on whatever site the
-user is typing on, so the content script must be available on all pages.
-It runs no logic until the user explicitly triggers it via the context
-menu or the keyboard shortcut. All processing is local; the extension
-makes no network requests and collects no data.
+The content script needs access across sites and frames to convert selected
+text or text in supported fields wherever users type. When suggestions are
+enabled, it checks eligible fields locally for likely Korean/English layout
+errors and offers a button. Password fields are excluded from suggestions.
+Only user actions apply conversions. The extension does not store field
+contents or send them to a server.
 ```
 
 **storage 정당화**
 
 ```
-Stores the user's own preferences only — whether the in-field convert
-button is shown. No browsing data, no page content, nothing about the user
-is stored or transmitted; the value is a single boolean kept in the
-browser's extension storage.
+The extension saves whether to show the button (suggestButton) and which
+colour setting the user chose (buttonTheme). It uses storage.sync when
+available and falls back to storage.local. It never saves typed text or
+page content in extension storage.
 ```
 
 **contextMenus 정당화**
 
 ```
-Adds the single "fix mistyped text" entry to the right-click menu for
-selections and editable fields — one of the two ways the user triggers
-the conversion.
+Adds one context menu command so users can convert text in supported
+fields or copy the converted selection from a web page.
 ```
 
-**데이터 사용 (Data usage disclosure)** — 전 항목 **수집 안 함** 체크.
-원격 코드 사용 여부: **아니오** (모든 코드는 패키지에 동봉).
+**데이터 사용 (Data usage disclosure)** 항목에서 **수집 안 함**을 선택합니다.
+실행 코드는 패키지에 동봉하므로 원격 코드 사용 여부에는 **아니오**를 선택합니다.
 
 ---
 
-## 제출 순서 (요약)
+## 기존 항목 업데이트
 
-1. `npm run package:extension` → `extension/kokey-extension-v<version>.zip`
-2. https://chrome.google.com/webstore/devconsole → 새 항목 → zip 업로드
-3. 위 문안 붙여넣기 (기본 언어 한국어 → 영어 번역 추가)
-4. 스크린샷 2장 + 아이콘 업로드, 개인정보 탭 답변 입력
-5. 공개 범위 "공개" → 심사 제출 (보통 1~3일)
-6. AMO는 같은 zip으로 https://addons.mozilla.org/developers/ 에서 제출
-   (gecko id는 매니페스트에 이미 있음). minified `kokey.global.js`가 있어
-   **소스 zip 제출 필수** — `git archive -o kokey-source-v<version>.zip HEAD`
-7. 네이버 웨일은 https://whale.dev 개발자센터에서 같은 zip
+[릴리스 안내](../RELEASE.md)에 따라 검증한 1.0.0 패키지를 사용합니다.
+먼저 스토어별 제출 상태를 확인해 같은 버전을 중복 제출하지 않도록 합니다.
+수동으로 제출할 때는 각 대시보드에서 아래 식별자와 일치하는 kokey 항목을 엽니다.
+
+| 대시보드 | 기존 항목 식별자 | 업데이트 절차 |
+| --- | --- | --- |
+| [Chrome 웹스토어](https://chrome.google.com/webstore/devconsole) | `behceldadncjkojneillkiiilldmihln` | [패키지 탭](https://developer.chrome.com/docs/webstore/update)에서 새 ZIP을 업로드한 뒤 설명과 개인정보 항목을 확인하고 심사를 요청합니다. |
+| [Firefox AMO](https://addons.mozilla.org/en-US/developers/addons) | `kokey@devslab.kr` | 기존 공개 확장의 새 버전을 업로드합니다. 축소한 `kokey.global.js`가 있으므로 같은 커밋에서 만든 [소스 ZIP과 빌드 안내](https://extensionworkshop.com/documentation/publish/source-code-submission/)를 함께 제출합니다. |
+| [네이버 웨일 스토어](https://store.whale.naver.com/developers/dashboard) | `mgenmihaioegdmifaelfhhdgfonbnchm` | [확장앱 관리](https://whale.dev/distribution/update/)에서 **수정 → 수정한 패키지 업로드**를 선택하고 ‘새로운 기능’에 위 변경 사항을 평문으로 입력한 뒤 리뷰를 요청합니다. |
+
+스토어별로 심사 결과와 실제 공개 버전을 확인한 뒤 게시 이력에 기록합니다.
+
+## 배포 이력과 결정 사항
 
 ### Edge — 보류 (2026-08-12 소유자 결정)
 
 **등록하지 않기로 했습니다.** Edge 사용자는 Chrome 웹스토어에서 그대로
-설치할 수 있어 실사용에 막힘이 없고, 등록 과정에 걸림돌이 두 개 있었습니다:
+설치할 수 있습니다. 당시 등록을 보류한 이유는 두 가지였습니다.
 
-- Edge 프로그램은 **개인 Microsoft 계정(MSA)만** 지원합니다. 회사/학교
-  계정으로는 "We don't recognize the program you are trying to enroll in"
-  으로 막힙니다. GitHub 로그인으로 MSA를 만드는 우회는 가능합니다.
-- 게시자 이름 `devslab`이 **이미 선점**돼 있습니다. Edge 애드온 스토어에
-  공개된 devslab 확장은 없으므로, 과거 가입분이거나 타인의 선점입니다.
-  진행하려면 어느 계정인지 찾거나 `devslab.kr` 등 다른 이름을 써야 합니다.
+- 당시 등록에는 **개인 Microsoft 계정(MSA)**이 필요했습니다. 회사·학교
+  계정으로는 등록을 진행할 수 없었습니다.
+- 게시자 이름 `devslab`이 이미 사용 중이었습니다. 재검토하려면 기존 등록
+  계정을 확인하거나 `devslab.kr` 등 다른 이름을 선택해야 합니다.
 
-나중에 다시 할 때: https://partner.microsoft.com/dashboard/microsoftedge/public/login
-(등록 무료, Chromium이라 zip 수정 없음)
+재검토 시 [Microsoft 파트너 센터](https://partner.microsoft.com/dashboard/microsoftedge/public/login)를 참고합니다.
 
 ### 게시 완료 (0.7.0)
 
-세 스토어 모두 게시 완료 (링크 전부 200 실측):
+0.7.0은 세 스토어에 모두 게시했고 당시 공개 링크 세 곳의 HTTP 200 응답을 확인했습니다.
 
 | 스토어 | 링크 |
 | --- | --- |
@@ -175,18 +197,9 @@ the conversion.
 | Firefox Add-ons | https://addons.mozilla.org/firefox/addon/kokey-wrong-layout-text-fixer/ |
 | 네이버 웨일 | https://store.whale.naver.com/detail/mgenmihaioegdmifaelfhhdgfonbnchm |
 
-업데이트 제출 시 `storage` 같은 새 권한이 붙으면 **모든 스토어가 다시
-심사**하며, 권한 사유는 위 정당화 문안에 있습니다.
-
 ### 다음 확장 릴리스는 1.0.0 (2026-08-13 소유자 결정)
 
-확장(0.7.0)과 라이브러리(npm 0.6.0)가 **번호만 인접한 완전히 별개의 트랙**
-이라, 스토어에서 "kokey 0.7.0"을 본 사람이 npm 0.6.0을 구버전으로 읽습니다.
-0.7.0은 이미 게시돼 되돌릴 수 없으므로, **다음 확장 릴리스에서 1.0.0으로**
-올려 충돌을 영구히 끊습니다:
-
-- `kokey 1.x` = 브라우저 확장 · `@devslab/kokey 0.x` = 라이브러리
-- 세 스토어에 실사용자 배포 중이므로 1.0이 사실에도 맞음
-
-그때 `extension/manifest.json`의 `version`만 `1.0.0`으로 올리면 됩니다
-(라이브러리 `package.json`은 건드리지 않습니다).
+당시 확장 0.7.0과 npm 라이브러리 0.6.0의 버전 혼동을 줄이기 위해
+다음 확장 버전을 1.0.0으로 정했습니다. 브라우저 확장의 버전은
+`extension/manifest.json`에서 관리합니다. `@devslab/kokey`의 npm 버전은
+`package.json`에서 별도로 관리합니다.

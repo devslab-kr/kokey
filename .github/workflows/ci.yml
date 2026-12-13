@@ -12,13 +12,45 @@ concurrency:
 
 jobs:
   test:
+    permissions:
+      contents: read
+    outputs:
+      release: ${{ steps.version.outputs.release }}
     timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm run verify
+      - name: Verify the packaged browser extension
+        run: node scripts/build-extension.mjs && node scripts/package-extension.mjs
+      - name: Detect an extension version change on main
+        id: version
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          git cat-file -e "$BEFORE^{commit}" || git fetch --depth=1 origin "$BEFORE"
+          previous=$(git show "$BEFORE:extension/manifest.json" | jq -er .version)
+          current=$(jq -er .version extension/manifest.json)
+          if [[ "$previous" != "$current" ]]; then
+            test "$(printf '%s\n' "$previous" "$current" | sort -V | tail -1)" = "$current"
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  extension:
+    needs: test
+    if: github.event_name == 'push' && github.repository == 'devslab-kr/kokey' && needs.test.outputs.release == 'true'
+    permissions:
+      contents: write
+      id-token: write
+    uses: ./.github/workflows/extension.yml
+    secrets:
+      AMO_API_KEY: ${{ secrets.AMO_API_KEY }}
+      AMO_API_SECRET: ${{ secrets.AMO_API_SECRET }}

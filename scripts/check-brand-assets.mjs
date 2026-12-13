@@ -34,7 +34,7 @@ const preserved = {
 
 const preservedText = {
   'site/privacy.html': '5d5e52dc9b19b5751692d5c9275b4bc25c6c4366cbe3181a96f8c2e1b9d2176a',
-  'extension/manifest.json': 'ef42e8e4d160daf27a24d96623a96952f1a22e2f910b4aba70dd4f77910eb520',
+  'extension/manifest.json': 'f1e3232178310db4e979245781218a18ae88272a57e0df4b2fd31a1509ac8920',
 };
 
 function fail(message) {
@@ -54,9 +54,18 @@ async function normalizedTextHash(relativePath) {
   const text = await readFile(path.join(root, relativePath), 'utf8');
   // Publisher identity is generated and checked separately; preserve the legal
   // policy byte-for-byte under its original checksum outside that footer slot.
-  const preserved = relativePath === 'site/privacy.html'
+  let preserved = relativePath === 'site/privacy.html'
     ? text.replace(/<!-- site-kit:publisher:start -->[\s\S]*?<!-- site-kit:publisher:end -->/, '<a href="https://github.com/devslab-kr">devslab</a>')
     : text;
+  if (relativePath === 'extension/manifest.json') {
+    // Only the release number varies. All wording, IDs and permissions stay pinned.
+    const { version } = JSON.parse(text);
+    if (typeof version !== 'string' || !/^(0|[1-9]\d{0,4})(\.(0|[1-9]\d{0,4})){2}$/.test(version)
+        || version === '0.0.0' || version.split('.').some(n => Number(n) > 65535)) {
+      fail('Invalid extension release version');
+    }
+    preserved = text.replace(/^  "version": "[0-9.]+",$/m, '  "version": "<release-version>",');
+  }
   return createHash('sha256').update(preserved.replace(/\r\n/g, '\n'), 'utf8').digest('hex');
 }
 
