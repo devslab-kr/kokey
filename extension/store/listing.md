@@ -1,7 +1,8 @@
 # kokey 스토어 업데이트 문안
 
 Chrome 웹스토어, Firefox Add-ons(AMO), 네이버 웨일 스토어의 **기존 kokey 항목**에
-사용하는 한국어·영어 문안입니다. **1.0.0은 업데이트 준비 중이며 아직 게시되지 않았습니다.**
+사용하는 한국어·영어 문안입니다. **1.0.1은 업데이트 준비 중이며 아직 게시되지 않았습니다.**
+1.0.0은 스토어에 제출하지 않았으므로 아래 문안에 그 변경도 함께 담았습니다.
 패키지 생성과 검증, 제출 워크플로는 [확장 릴리스 안내](../RELEASE.md)를 따릅니다.
 
 ---
@@ -84,11 +85,13 @@ or sends it to a server. Your browser may sync the button visibility and colour 
 https://github.com/devslab-kr/kokey
 ```
 
-## 1.0.0 변경 사항
+## 1.0.1 변경 사항
 
 **한국어**
 
 ```
+입력란의 변환 버튼이 정상 문장에 뜨던 문제를 고쳤습니다. “오늘 너무 힘들다 ㅠㅠ”나 “the dog” 같은 글에는 더 이상 버튼이 나타나지 않습니다. 대신 자판 착오 일부에는 버튼이 뜨지 않을 수 있으며, 이때는 Alt+K나 우클릭 메뉴를 쓰면 됩니다.
+버튼이 뜬 뒤에 입력한 글자가 버튼을 누르면 사라지던 문제도 고쳤습니다.
 자음과 모음이 분리된 한글(NFD)도 원래 누른 영문 키로 복원할 수 있습니다.
 예를 들어 “값”은 완성형이든 분해형이든 Alt+K나 우클릭 메뉴로 “rkqt”가 됩니다.
 추가 권한은 필요하지 않습니다.
@@ -97,6 +100,8 @@ https://github.com/devslab-kr/kokey
 **English**
 
 ```
+The in-field button no longer appears on ordinary text such as “오늘 너무 힘들다 ㅠㅠ” or “the dog”. It can miss some mistyped text; use Alt+K or the context menu there.
+Clicking the button no longer drops characters typed after it appeared.
 kokey now restores the original QWERTY keys even when a Korean syllable is
 stored as separate letters (NFD). Press Alt+K or use the context menu to
 convert either form of “값” to “rkqt”. This update requires no new permissions.
@@ -161,7 +166,7 @@ fields or copy the converted selection from a web page.
 
 ## 기존 항목 업데이트
 
-[릴리스 안내](../RELEASE.md)에 따라 검증한 1.0.0 패키지를 사용합니다.
+[릴리스 안내](../RELEASE.md)에 따라 검증한 1.0.1 패키지를 사용합니다.
 먼저 스토어별 제출 상태를 확인해 같은 버전을 중복 제출하지 않도록 합니다.
 수동으로 제출할 때는 각 대시보드에서 아래 식별자와 일치하는 kokey 항목을 엽니다.
 

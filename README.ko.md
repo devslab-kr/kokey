@@ -323,7 +323,7 @@ peer dependency이고 Svelte는 그마저 없어서, 코어는 여전히 zero-de
 설치: **[Chrome](https://chromewebstore.google.com/detail/kokey-%E2%80%94-wrong-layout-text/behceldadncjkojneillkiiilldmihln)** · **[Firefox](https://addons.mozilla.org/firefox/addon/kokey-wrong-layout-text-fixer/)** · **[웨일](https://store.whale.naver.com/detail/mgenmihaioegdmifaelfhhdgfonbnchm)**.
 Edge는 [보류](./extension/store/listing.md)입니다.
 
-> 확장은 **자체 버전 트랙을 가진 별도 산출물**입니다(현재 확장 1.0.0,
+> 확장은 **자체 버전 트랙을 가진 별도 산출물**입니다(현재 확장 1.0.1,
 > 라이브러리 0.7.0 — 두 번호는 무관합니다). 소스는
 > [extension/](./extension/).
 
