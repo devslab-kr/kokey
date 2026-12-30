@@ -1,5 +1,38 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **`fixMistyped`, `bindPaste` and `bindSuggest` no longer rewrite real text.**
+  Korean with loose jamo (`오늘 너무 힘들다 ㅠㅠ`, `아 진짜 ㅡㅡ`) became
+  `dhsmf sjan …`, and English that happens to compose (`the dog`, `they did`,
+  `special`) became Hangul. Composing is no longer enough: the text must also
+  contain letter pairs English does not use, and genuine Korean in the text
+  normally vetoes the fix. The heuristic now misses some mistyped text it used to
+  catch; the browser extension's explicit actions are unaffected.
+  / **정상 텍스트를 바꿔 버리던 자동 교정 수정** — `힘들다 ㅠㅠ` 같은 한국어와
+  `the dog`, `special` 같은 영어를 더는 고치지 않습니다. 대신 전에는 잡던
+  자판 착오 일부를 놓칠 수 있습니다. 확장의 명시적 변환은 그대로입니다.
+- **React `KokeyInput`** put the caret in the middle of the converted text
+  after each IME composition, scrambling the next syllable.
+  / React `KokeyInput`이 IME 조합이 끝날 때마다 커서를 변환된 글자 중간에
+  두던 문제를 고쳤습니다.
+- **`ko` mode** recomposed Hangul already in the field on every keystroke:
+  `k` typed between 안 and 녕 gave `아나녕` (now `안ㅏ녕`), and `가ㄱ`
+  elsewhere turned into `각`. Only the syllable being typed is composed now.
+  `convert(text, 'ko')` is unchanged.
+  / `ko` 모드가 키를 누를 때마다 이미 입력된 한글까지 다시 조합하던 문제를
+  고쳤습니다. 이제 입력 중인 음절만 조합합니다.
+- **`bindPaste` on `type="email"`** and other fields without a selection API
+  threw after replacing the value, so no `input` event followed.
+  / `type="email"`처럼 선택 영역 API가 없는 입력란에서 `bindPaste`가 값을
+  바꾼 뒤 오류를 내고 `input` 이벤트를 보내지 않던 문제를 고쳤습니다.
+- **`bindSuggest`** applied the fix computed when the button appeared,
+  dropping anything typed since. It now converts the current value.
+  / `bindSuggest` 버튼이 뜬 뒤에 입력한 글자가 클릭하면 사라지던 문제를
+  고쳤습니다.
+
 ## 0.6.1 (2026-11-09)
 
 Republish — no code changes. npm releases now go through Trusted Publishing

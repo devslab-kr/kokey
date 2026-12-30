@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
 import { bind, observe } from './dom'
+import { enToKo } from './enToKo'
 import { register } from './registry'
 import { ru } from './layouts/ru'
 
@@ -63,6 +64,52 @@ describe('bind — ko mode', () => {
     type(el, 'd')
     type(el, 'k')
     expect(el.selectionStart).toBe(1)
+  })
+})
+
+describe('bind — ko mode, editing existing text', () => {
+  function insert(el: HTMLInputElement, at: number, char: string): void {
+    el.value = el.value.slice(0, at) + char + el.value.slice(at)
+    el.setSelectionRange(at + 1, at + 1)
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+  }
+
+  it('does not recompose the syllables around an insertion', () => {
+    const el = makeInput('ko')
+    bind(el)
+    el.value = '안녕'
+    insert(el, 1, 'k')
+    expect(el.value).toBe('안ㅏ녕') // not 아나녕
+    expect(el.selectionStart).toBe(2)
+  })
+
+  it('composes a syllable typed mid-text and keeps the caret behind it', () => {
+    const el = makeInput('ko')
+    bind(el)
+    for (const key of 'dkssud') type(el, key)
+    insert(el, 1, 'g')
+    insert(el, el.selectionStart!, 'k')
+    insert(el, el.selectionStart!, 's')
+    expect(el.value).toBe('안한녕')
+    expect(el.selectionStart).toBe(2)
+    insert(el, 2, 'k') // still composing 한, so the ㄴ carries over
+    expect(el.value).toBe('안하나녕')
+  })
+
+  it('leaves standalone jamo elsewhere in the field alone', () => {
+    const el = makeInput('ko')
+    bind(el)
+    el.value = '가ㄱ '
+    type(el, 'd')
+    expect(el.value).toBe('가ㄱ ㅇ') // not 각 ㅇ
+  })
+
+  it('types the same text key by key as in one go', () => {
+    const keys = 'rkqtdjqtsms ekfrrkfql dhkssu RhcEjr gmlEnrRhk'
+    const el = makeInput('ko')
+    bind(el)
+    for (const key of keys) type(el, key)
+    expect(el.value).toBe(enToKo(keys))
   })
 })
 

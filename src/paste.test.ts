@@ -50,6 +50,52 @@ describe('fixMistyped', () => {
     expect(fixMistyped('안녕 ㅎㅎ')).toBeNull()
   })
 
+  it.each([
+    '오늘 너무 힘들다 ㅠㅠ',
+    '넹 ㅜㅜ',
+    '아 진짜 ㅡㅡ',
+    'ㅋㅋㅋ ㅠㅠ',
+    '힘들다ㅠㅠㅋㅋ',
+    '네ㅔㅔ 좋아ㅏㅏ',
+    'ㅗㅜㅑㅋㅋ 대박',
+    'ㅏ와 ㅑㅕ는 모음',
+    '오늘 ㅠㅠ'.normalize('NFD'),
+    '공개 직전ㅗㅜㅑ',
+    '안녕 ㅗ디ㅣㅐ', // half mistyped: fixing it would destroy 안녕
+    '메일 ㅔㄱㅐㅓㄷㅊㅅ',
+    '내 ㅔㄱㅐㅓㄷㅊㅅ'
+  ])('leaves Korean with loose jamo alone: %s', (text) => {
+    expect(fixMistyped(text)).toBeNull()
+  })
+
+  it.each([
+    'the dog',
+    'they did',
+    'who the',
+    'fix the dog',
+    'special',
+    'element',
+    'authority',
+    'Sydney',
+    'anxiety',
+    'rhetoric',
+    'always foggy',
+    'throwback showdown',
+    'SMTP VHS', // acronyms
+    'sitemap.xml',
+    'sortKeys'
+  ])('leaves English that happens to compose alone: %s', (text) => {
+    expect(fixMistyped(text)).toBeNull()
+  })
+
+  it('still fixes mistyped phrases', () => {
+    expect(fixMistyped('gksrmf dlqfur')).toBe('한글 입력')
+    expect(fixMistyped('Dkssudgktpdy!')).toBe('안녕하세요!')
+    expect(fixMistyped('ㅗ디ㅣㅐ 재깅')).toBe('hello world')
+    expect(fixMistyped('rkatkgkqslek')).toBe('감사합니다')
+    expect(fixMistyped('dl rkqtdms djfakdlsrkdy?')).toBe('이 값은 얼마인가요?')
+  })
+
   it('ignores non-Korean scripts and non-letter text', () => {
     expect(fixMistyped('привет')).toBeNull()
     expect(fixMistyped('12345 !?')).toBeNull()
@@ -87,6 +133,37 @@ describe('bindPaste', () => {
     bindPaste(el)
     const e = paste(el, 'hello')
     expect(e.defaultPrevented).toBe(false)
+  })
+
+  it('does not touch a paste of real Korean or real English', () => {
+    const el = makeInput()
+    bindPaste(el)
+    for (const text of ['오늘 너무 힘들다 ㅠㅠ', 'the dog']) {
+      expect(paste(el, text).defaultPrevented).toBe(false)
+    }
+    expect(el.value).toBe('')
+  })
+
+  it('still fires input on fields without a selection API', () => {
+    const el = makeInput()
+    el.type = 'email'
+    bindPaste(el)
+    let inputs = 0
+    el.addEventListener('input', () => {
+      inputs += 1
+    })
+    // jsdom reports listener errors on window instead of throwing
+    const errors: unknown[] = []
+    const onError = (e: ErrorEvent): void => {
+      e.preventDefault()
+      errors.push(e.error)
+    }
+    window.addEventListener('error', onError)
+    paste(el, 'ㅗ디ㅣㅐ')
+    window.removeEventListener('error', onError)
+    expect(errors).toEqual([])
+    expect(el.value).toBe('hello')
+    expect(inputs).toBe(1)
   })
 
   it('can be vetoed via the cancelable kokey-paste event', () => {
