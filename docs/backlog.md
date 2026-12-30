@@ -47,11 +47,11 @@ The extension is **live** in the Chrome, Firefox and Whale stores as of
 0.7.0, so these are unblocked — still demand-gated like everything else
 here. Note the extension has its own version track (0.7.0, unrelated to the
 library's 0.6.0). It moved to 1.0.x to stop the two numbering schemes
-reading as one; 1.0.1 is on GitHub but not in the stores yet. See
+reading as one; 1.0.1 is submitted to Firefox, not yet to Chrome or Whale. See
 [store/listing.md](../extension/store/listing.md).
 확장은 0.7.0으로 세 스토어에 **게시 완료** — 이 항목들은 이제 막혀 있지
 않습니다(다만 다른 항목과 같이 수요 기반). 확장은 별개 버전 트랙이며
-1.0.1은 GitHub에만 공개했고 스토어에는 아직 제출하지 않았습니다.
+1.0.1은 Firefox에 제출했고 Chrome과 웨일에는 아직 제출하지 않았습니다.
 
 - Target layout for Latin input — the options page exists as of 0.7.0, but
   Latin text still always composes to Korean (`extension/convert.js`). The

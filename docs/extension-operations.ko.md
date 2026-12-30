@@ -13,7 +13,8 @@
 | --- | --- |
 | 변경 | 라이브러리 0.7.0의 제안 버튼 수정을 담았다. 정상 문장에 버튼이 뜨지 않고, 버튼이 뜬 뒤 입력한 글자가 사라지지 않는다. 단축키와 우클릭 변환 결과는 1.0.0과 같다(예문 21개 비교). |
 | 산출물 | [#46](https://github.com/devslab-kr/kokey/pull/46) 머지 후 [CI](https://github.com/devslab-kr/kokey/actions/runs/52754144651)가 [확장 1.0.1](https://github.com/devslab-kr/kokey/releases/tag/extension-v1.0.1)을 공개했다. 내려받은 ZIP의 체크섬과 내용을 확인했다. |
-| 스토어 | 어느 스토어에도 제출하지 않았다. Chrome은 `CWS_PUBLISHER_ID`, Firefox는 AMO 자격 증명이 없어 자동 제출을 건너뛰었다. 조회한 공개 버전은 Chrome과 Firefox 모두 0.7.0이다. Whale의 공개 버전은 확인하지 못했다. |
+| Firefox | [제출 실행](https://github.com/devslab-kr/kokey/actions/runs/52772902303)이 성공해 심사를 요청했다([버전 6954705](https://addons.mozilla.org/en-US/developers/addon/kokey-wrong-layout-text-fixer/versions/6954705)). 승인과 공개는 별도로 확인한다. 첫 [실행](https://github.com/devslab-kr/kokey/actions/runs/52758965597)은 다른 Mozilla 계정에서 발급한 키라 403으로 실패했다. |
+| Chrome과 Whale | 제출하지 않았다. Chrome은 `CWS_PUBLISHER_ID`가 없어 건너뛰었다. 조회한 Chrome 공개 버전은 0.7.0이다. Whale의 공개 버전은 확인하지 못했다. |
 
 1.0.0은 제출하지 않고 1.0.1을 바로 제출한다. 스토어 문안은 두 버전의 변경을 함께 담고 있다.
 
@@ -41,7 +42,7 @@ c95ea0dd4759b2e3a7346c18fc30c0dad932456608d4378e8b1bb1a0a1210b49  kokey-source-v
 | 기존 항목 | 확인할 사항 |
 | --- | --- |
 | [Chrome](https://chromewebstore.google.com/detail/behceldadncjkojneillkiiilldmihln) | 게시자 본인 확인이 필요하다. 게시자 계정과 서비스 계정 연결, `CWS_PUBLISHER_ID` 설정 후 `chrome`만 실행한다. |
-| [Firefox](https://addons.mozilla.org/firefox/addon/kokey-wrong-layout-text-fixer/) | 게시자 로그인과 아래 AMO 자격 증명 두 개의 등록이 필요하다. 등록 후 `firefox`만 실행한다. |
+| [Firefox](https://addons.mozilla.org/firefox/addon/kokey-wrong-layout-text-fixer/) | 1.0.1을 제출했다. 개발자 페이지에서 심사 결과를 확인한다. 자격 증명은 kokey 항목을 소유한 계정에서 발급해야 하며, 그 계정은 2단계 인증을 사용한다. |
 | [Whale](https://store.whale.naver.com/detail/mgenmihaioegdmifaelfhhdgfonbnchm) | 기존 항목은 승인·게시 중이다. 관리 열에 댓글보기와 삭제만 표시됐다. 수정 버튼이 없으면 게시자 권한과 관리 화면을 확인한다. 기존 항목을 삭제하거나 새로 등록하지 않는다. |
 
 제출 뒤에는 이 표에 확인 날짜, 버전, 실행 링크, 심사 상태와 사용자에게 공개된 버전을 갱신한다. Chrome 제출 단계는 [명시적 Bash의 pipefail 동작](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idstepsshell)을 사용한다. 로그 저장에 성공해도 제출 명령이 실패하면 작업이 실패한다. 제출 결과가 불명확하면 대시보드를 먼저 확인한다.
