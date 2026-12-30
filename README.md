@@ -144,6 +144,9 @@ const unbind = bind(el, 'en') // or bind a single element explicitly
 user forgot to switch off — Korean, Russian, Thai — the field self-heals to
 Latin with no per-language branching.
 
+In `ko` mode only the syllable being typed is composed. Hangul already in
+the field stays as it is, so typing `k` between 안 and 녕 gives `안ㅏ녕`.
+
 ### Paste auto-correction
 
 Fix wrong-layout gibberish on paste **without** forcing a mode on the input:
@@ -161,12 +164,16 @@ fixMistyped('hello')        // null
 ```
 
 Detection is deliberately conservative and Korean-only, because composition
-itself is the signal: standalone vowel jamo mixed into text marks English
-typed in Korean mode (`ㅗ디ㅣㅐ` → `hello`), and Latin words that recompose
-into complete syllables with nothing left over mark Korean typed in English
-mode (`dkssudgktpdy` → `안녕하세요`). Real Korean — including ㅋㅋㅋ/ㅠㅠ
-laughter — and real English pass through untouched; a single short word must
-yield at least three syllables before it fires. Other layouts have no such
+itself is the signal: different vowel jamo in a row next to consonants or
+syllables mark English typed in Korean mode (`ㅗ디ㅣㅐ` → `hello`), and Latin
+words that recompose into complete syllables with nothing left over, most of
+them with letter pairs English does not use, mark Korean typed in English
+mode (`dkssudgktpdy` → `안녕하세요`). Korean with loose jamo (`힘들다 ㅠㅠ`,
+`ㅋㅋㅋ`) and English that happens to compose (`the dog` → 솓 앻, `special`)
+are left alone, and mistyped text next to genuine Korean usually is too. A
+single word must yield at least three syllables before it fires. It is a
+heuristic that prefers a miss to a wrong rewrite: some mistyped text (a short
+word, or one made only of ordinary English letter pairs) is not detected. Other layouts have no such
 validity signal (any Latin string maps to Cyrillic), so use explicit modes
 for those. Before replacing, a cancelable `kokey-paste` CustomEvent fires
 with `detail: { pasted, fixed }` — `preventDefault()` it to veto, or use

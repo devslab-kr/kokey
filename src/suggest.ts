@@ -65,7 +65,6 @@ export function bindSuggest(el: Bindable, opts?: SuggestOptions): () => void {
   const themed = opts?.theme === 'auto'
 
   let button: HTMLButtonElement | null = null
-  let fixed: string | null = null
   let composing = false
   let timer = 0
 
@@ -91,7 +90,6 @@ export function bindSuggest(el: Bindable, opts?: SuggestOptions): () => void {
   }
 
   function hide(): void {
-    fixed = null
     if (button) {
       button.hidden = true
       button.style.setProperty('display', 'none')
@@ -108,8 +106,10 @@ export function bindSuggest(el: Bindable, opts?: SuggestOptions): () => void {
   }
 
   function apply(): void {
-    if (fixed === null) return
-    const next = fixed
+    // the value may have changed since the button appeared (typing inside the
+    // debounce, a programmatic write), so fix what is in the field now
+    const next = fixMistyped(el.value)
+    if (next === null) return hide()
     el.value = next
     try {
       el.setSelectionRange(next.length, next.length)
@@ -123,10 +123,8 @@ export function bindSuggest(el: Bindable, opts?: SuggestOptions): () => void {
 
   function evaluate(): void {
     if (composing) return hide()
-    const next = fixMistyped(el.value)
-    if (next === null) return hide()
+    if (fixMistyped(el.value) === null) return hide()
     if (!ensureButton() || !button) return
-    fixed = next
     if (themed) {
       const palette = paletteFor(el)
       button.style.background = palette.bg

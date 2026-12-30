@@ -52,6 +52,31 @@ describe('bindSuggest', () => {
     expect(btn.hidden).toBe(true) // hides once applied
   })
 
+  it('keeps what was typed after the button appeared', () => {
+    vi.useFakeTimers()
+    const el = makeInput()
+    bindSuggest(el)
+
+    typeInto(el, 'dkssudgktpdy')
+    // more typing, clicked before the debounce re-checks the value
+    el.value = 'dkssudgktpdy qksrkqtmqslek'
+    el.dispatchEvent(new Event('input'))
+    button()!.click()
+    expect(el.value).toBe('안녕하세요 반갑습니다')
+  })
+
+  it('leaves the value alone if it stopped looking mistyped', () => {
+    vi.useFakeTimers()
+    const el = makeInput()
+    bindSuggest(el)
+
+    typeInto(el, 'dkssudgktpdy')
+    el.value = 'hello there'
+    button()!.click()
+    expect(el.value).toBe('hello there')
+    expect(button()!.hidden).toBe(true)
+  })
+
   it('offers nothing for text that looks fine', () => {
     vi.useFakeTimers()
     const el = makeInput()

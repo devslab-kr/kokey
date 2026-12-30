@@ -44,11 +44,46 @@ function resolveMode(el: Bindable, fixed?: KokeyMode): KokeyMode | null {
  * Layout modes normalize through both directions so progressive typing works:
  * the visible value may already contain composed text from previous
  * keystrokes (`안` + `s` → decompose to `dkss` → recompose to `안ㄴ`).
+ * This treats the whole string as one run of keystrokes. An input knows
+ * more — which syllable is still being typed — so `applyToInput` leaves
+ * committed Hangul alone.
  */
 export function convert(value: string, mode: KokeyMode): string {
   if (mode === 'en') return toEn(value)
   const layout = getLayout(mode)
   return layout ? layout.fromLatin(layout.toLatin(value)) : value
+}
+
+/**
+ * What the last Hangul conversion left in an input. While the value still
+ * matches and typing continues at `caret`, the character before it is an
+ * unfinished syllable; everywhere else the Hangul is committed text.
+ */
+const composed = new WeakMap<Bindable, { value: string; caret: number }>()
+
+/** Where the unfinished syllable of `el` ends in `value`, or -1 for none. */
+function openSyllableEnd(el: Bindable, value: string): number {
+  const last = composed.get(el)
+  if (!last || value.length < last.value.length) return -1
+  return value.startsWith(last.value.slice(0, last.caret)) &&
+    value.endsWith(last.value.slice(last.caret))
+    ? last.caret
+    : -1
+}
+
+/**
+ * Compose the Latin keystrokes in `value` into Hangul the way an IME does:
+ * they continue the syllable ending at `open`, and never touch any other
+ * Hangul (typing k between 안 and 녕 gives 안ㅏ녕, not 아나녕).
+ */
+function composeKeystrokes(value: string, open: number): string {
+  return value.replace(
+    /([ㄱ-ㅣ가-힣]?)([a-zA-Z]+)/g,
+    (typed, before: string, keys: string, at: number) =>
+      before && at + 1 === open
+        ? convert(typed, 'ko')
+        : before + convert(keys, 'ko')
+  )
 }
 
 /**
@@ -58,15 +93,31 @@ export function convert(value: string, mode: KokeyMode): string {
  * bind/observe layer and the framework components share.
  */
 export function applyToInput(el: Bindable, mode: KokeyMode): boolean {
+  return convertInput(el, mode, (next) => {
+    el.value = next
+  })
+}
+
+/** `applyToInput` with the value write supplied by the caller (React). */
+export function convertInput(
+  el: Bindable,
+  mode: KokeyMode,
+  write: (next: string) => void
+): boolean {
   const value = el.value
-  const next = convert(value, mode)
-  if (next === value) return false
-  const caret = el.selectionStart
-  el.value = next
-  if (caret !== null) {
-    const pos = convert(value.slice(0, caret), mode).length
-    el.setSelectionRange(pos, pos)
+  const open = mode === 'ko' ? openSyllableEnd(el, value) : -1
+  const run = (text: string): string =>
+    mode === 'ko' ? composeKeystrokes(text, open) : convert(text, mode)
+  const next = run(value)
+  if (next === value) {
+    if (composed.get(el)?.value !== value) composed.delete(el)
+    return false
   }
+  const caret = el.selectionStart
+  const pos = caret === null ? next.length : run(value.slice(0, caret)).length
+  write(next)
+  if (caret !== null) el.setSelectionRange(pos, pos)
+  if (mode === 'ko') composed.set(el, { value: next, caret: pos })
   return true
 }
 

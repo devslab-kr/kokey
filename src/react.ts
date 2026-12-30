@@ -30,7 +30,7 @@ import {
 } from 'react'
 import {
   applyToInput,
-  convert,
+  convertInput,
   createRefBinder,
   type HangulMode,
   type KokeyMode
@@ -103,14 +103,7 @@ export const KokeyInput = forwardRef(function KokeyInput(
     onCompositionEnd: (e: CompositionEvent<Bindable>) => {
       composing.current = false
       const el = e.currentTarget
-      const next = convert(el.value, mode)
-      if (next !== el.value) {
-        const caret = el.selectionStart
-        setValueNative(el, next)
-        if (caret !== null) {
-          const pos = convert(el.value.slice(0, caret), mode).length
-          el.setSelectionRange(pos, pos)
-        }
+      if (convertInput(el, mode, (next) => setValueNative(el, next))) {
         // re-fire so controlled state picks up the converted value
         el.dispatchEvent(new Event('input', { bubbles: true }))
       }
