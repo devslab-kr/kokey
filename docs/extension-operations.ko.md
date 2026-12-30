@@ -7,6 +7,21 @@
 3. 각 스토어의 기존 항목에서 공개 버전과 심사 중인 버전을 별도로 확인한다. 브라우저 계정 연결 상태나 외부 심사 상태는 이 문서를 읽는 시점에 달라졌을 수 있다.
 4. 실제 제출 전에 [스토어 문안과 항목 ID](../extension/store/listing.md), [빌드 방법](../extension/RELEASE.md), [변경 내역](../extension/RELEASE-NOTES.md)을 확인한다.
 
+## 2026-12-30 배포 기록 (1.0.1)
+
+| 구분 | 확인한 동작 |
+| --- | --- |
+| 변경 | 라이브러리 0.7.0의 제안 버튼 수정을 담았다. 정상 문장에 버튼이 뜨지 않고, 버튼이 뜬 뒤 입력한 글자가 사라지지 않는다. 단축키와 우클릭 변환 결과는 1.0.0과 같다(예문 21개 비교). |
+| 산출물 | [#46](https://github.com/devslab-kr/kokey/pull/46) 머지 후 [CI](https://github.com/devslab-kr/kokey/actions/runs/52754144651)가 [확장 1.0.1](https://github.com/devslab-kr/kokey/releases/tag/extension-v1.0.1)을 공개했다. 내려받은 ZIP의 체크섬과 내용을 확인했다. |
+| 스토어 | 어느 스토어에도 제출하지 않았다. Chrome은 `CWS_PUBLISHER_ID`, Firefox는 AMO 자격 증명이 없어 자동 제출을 건너뛰었다. 조회한 공개 버전은 Chrome과 Firefox 모두 0.7.0이다. Whale의 공개 버전은 확인하지 못했다. |
+
+1.0.0은 제출하지 않고 1.0.1을 바로 제출한다. 스토어 문안은 두 버전의 변경을 함께 담고 있다.
+
+```text
+d05a97be9b46e3217db5eb8d7ae28a4bcfc895df4f8b5c6263cf07b32b066bce  kokey-extension-v1.0.1.zip
+c95ea0dd4759b2e3a7346c18fc30c0dad932456608d4378e8b1bb1a0a1210b49  kokey-source-v1.0.1.zip
+```
+
 ## 2026-12-14 배포 기록
 
 | 구분 | 확인한 동작 |
@@ -19,7 +34,7 @@
 | 스토어 | 최초 자동화 실행은 Chrome 및 Firefox 인증이 없어 두 제출 작업을 건너뛰었다. Whale은 대시보드에서 제출한다. 스토어 심사 완료는 별도 확인이 필요하다. |
 | 인증 검증 | [#42](https://github.com/devslab-kr/kokey/pull/42) 병합 후 `131848f9810d8f84a23200e80c0de941b3fe8395`에서 [check-chrome](https://github.com/devslab-kr/kokey/actions/runs/49140907330)이 통과했다. 기존 ZIP 두 개를 검증하고 Google 단기 인증에 성공했다. 스토어 API는 호출하지 않았다. |
 
-### 1.0.0 제출을 재개할 지점
+### 스토어 제출을 재개할 지점 (1.0.1로 진행)
 
 2026-12-14 확인 시 세 스토어의 공개 버전은 모두 0.7.0이었다. 이번 작업에서는 어느 스토어에도 1.0.0을 제출하지 않았다. 다음 작업자는 먼저 기존 항목의 공개 버전과 심사 대기 상태를 다시 확인한다.
 
@@ -66,7 +81,7 @@ gh secret list --repo devslab-kr/kokey --json name
 먼저 실행 이력과 제출 상태를 확인한다. 인증이 준비된 스토어만 선택한다. `chrome`과 `firefox`는 실제 심사를 요청한다.
 
 ```sh
-gh release view extension-v1.0.0 --repo devslab-kr/kokey
+gh release view extension-v1.0.1 --repo devslab-kr/kokey
 gh workflow run extension.yml --repo devslab-kr/kokey --ref main -f target=check-chrome
 gh workflow run extension.yml --repo devslab-kr/kokey --ref main -f target=chrome
 gh workflow run extension.yml --repo devslab-kr/kokey --ref main -f target=firefox
